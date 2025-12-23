@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Memory Card Game</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #f0f0f0;
+        }
+        h1 {
+            margin-top: 20px;
+        }
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(4, 100px);
+            grid-gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        .card {
+            width: 100px;
+            height: 100px;
+            background: #2e3d49;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 50px;
+            cursor: pointer;
+            border-radius: 10px;
+            user-select: none;
+        }
+        .flipped {
+            background: #ffcc00;
+            color: #2e3d49;
+            cursor: default;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Memory Card Game</h1>
+<p>Click two cards to find a match!</p>
+<div class="game-container" id="game"></div>
+<p id="moves">Moves: 0</p>
+
+<script>
+const symbols = ['🍎','🍌','🍇','🍒','🍉','🥝','🍍','🍑'];
+let cardsArray = [...symbols, ...symbols]; // 16 cards (8 pairs)
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+let moves = 0;
+
+// Shuffle cards
+cardsArray.sort(() => 0.5 - Math.random());
+
+const game = document.getElementById('game');
+
+cardsArray.forEach(symbol => {
+    const card = document.createElement('div');
+    card.classList.add('card');
+    card.dataset.symbol = symbol;
+    card.innerText = '';
+    card.addEventListener('click', flipCard);
+    game.appendChild(card);
+});
+
+function flipCard() {
+    if (lockBoard) return;
+    if (this === firstCard) return;
+
+    this.classList.add('flipped');
+    this.innerText = this.dataset.symbol;
+
+    if (!firstCard) {
+        firstCard = this;
+        return;
+    }
+
+    secondCard = this;
+    moves++;
+    document.getElementById('moves').innerText = `Moves: ${moves}`;
+
+    if (firstCard.dataset.symbol === secondCard.dataset.symbol) {
+        // Matched
+        firstCard.removeEventListener('click', flipCard);
+        secondCard.removeEventListener('click', flipCard);
+        resetBoard();
+    } else {
+        lockBoard = true;
+        setTimeout(() => {
+            firstCard.classList.remove('flipped');
+            secondCard.classList.remove('flipped');
+            firstCard.innerText = '';
+            secondCard.innerText = '';
+            resetBoard();
+        }, 1000);
+    }
+}
+
+function resetBoard() {
+    [firstCard, secondCard] = [null, null];
+    lockBoard = false;
+}
+</script>
+
+</body>
+</html>
